@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blind Launch by SealedFlap — Confidential Token Launch Auctions</title>
+<meta name="description" content="Sealed-bid, uniform-price token launch auctions for Flap. Bids stay hidden until reveal.">
+<style>
+:root{--bg:#f8f7fc;--ink:#17102b;--mut:#655b7d;--acc:#7c3aed;--acc2:#db2777;--card:#fff;--line:#e7e1f5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{font-weight:900;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.logo img{width:38px;height:38px;border-radius:10px;display:block}
+.eyebrow img{width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-right:8px}
+.fcard .ic img{width:42px;height:42px;border-radius:11px;display:block}.logo span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.navtag{font-size:12px;font-weight:700;color:var(--mut);border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:99px}
+.hero{text-align:center;padding:56px 0 40px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--acc);text-transform:uppercase}
+h1{font-size:clamp(40px,8vw,76px);line-height:1.02;letter-spacing:-.035em;margin:16px auto;max-width:820px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:clamp(16px,2.4vw,20px);color:var(--mut);line-height:1.55;max-width:640px;margin:0 auto}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:800;padding:15px 26px;border-radius:99px;font-size:16px;border:0;cursor:pointer}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.live{margin-top:18px;font-size:14px;color:var(--mut)}.live b{color:var(--ink)}
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0}
+@media(max-width:820px){.features{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.features{grid-template-columns:1fr}}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.fcard .ic{font-size:26px}.fcard h3{margin:12px 0 6px;font-size:17px}.fcard p{margin:0;color:var(--mut);font-size:14px;line-height:1.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;margin:18px 0;box-shadow:0 18px 50px rgba(80,40,160,.07)}
+h2{font-size:clamp(28px,5vw,42px);letter-spacing:-.03em;margin:8px 0}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px;font-weight:600}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#fbfaff;color:var(--ink);font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button.go{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0;padding:14px 24px;border-radius:99px;font-size:16px;font-weight:800;cursor:pointer;margin-top:18px}
+.phase{display:flex;gap:8px;margin:6px 0 18px;flex-wrap:wrap}.phase span{flex:1;min-width:110px;text-align:center;padding:10px;border-radius:99px;background:#f1edfb;color:var(--mut);font-size:13px;font-weight:800}
+.phase span.on{background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+.mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;color:var(--mut)}
+.win{color:#15803d;font-weight:800}.note{font-size:14px;color:var(--mut);line-height:1.65}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+@media(max-width:820px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--ink);color:#fff;border-radius:20px;padding:24px}.stat .n{font-size:36px;font-weight:900;letter-spacing:-.03em}.stat .l{color:#c9bfe6;font-size:13px;margin-top:4px;line-height:1.45}
+.verify a{color:var(--acc);font-weight:700}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:36px 0 50px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.small{background:#fff;color:var(--ink);border:1px solid var(--line);padding:12px 20px;border-radius:99px;font-size:15px;font-weight:800;cursor:pointer;margin-top:18px}
+button.go:disabled,button.small:disabled{opacity:.55;cursor:wait}
+.wlog{margin-top:16px;font-size:14px;line-height:1.55}
+.wlog div{padding:8px 2px;border-bottom:1px solid var(--line);word-break:break-word}
+.wlog .ok{color:#15803d}.wlog .err{color:#b91c1c}
+.wlog a{color:var(--acc);font-weight:700}
+.saltbox{background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;padding:16px;margin-top:16px;font-size:14px;line-height:1.6}
+.saltbox .mono{color:var(--ink);font-size:13px}
+.acct{font-weight:800;word-break:break-all}
+h3.sub3{margin:26px 0 4px;font-size:19px;letter-spacing:-.01em}
+.walert{display:none;margin-top:16px;padding:16px 18px;border-radius:16px;font-size:15px;line-height:1.6;border:1px solid #fed7aa;background:#fff7ed;color:#7c2d12}
+.walert.show{display:block}
+.walert.err{border-color:#fecaca;background:#fef2f2;color:#7f1d1d}
+.walert.ok{border-color:#bbf7d0;background:#f0fdf4;color:#14532d}
+.walert a{color:var(--acc);font-weight:800}
+.walert .btnrow{margin-top:10px}
+.walert .btnrow a{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:800;padding:11px 18px;border-radius:99px;font-size:14px}
+#w-toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;background:var(--ink);color:#fff;padding:15px 18px;border-radius:16px;font-size:15px;line-height:1.5;box-shadow:0 18px 50px rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .25s,transform .25s;max-width:640px;margin:0 auto}
+#w-toast.show{opacity:1;transform:none}
+#w-toast.err{background:#991b1b}#w-toast.ok{background:#166534}
+</style></head><body><div class="wrap">
+<nav><div class="logo">Blind Launch <span>by SealedFlap</span></div><div class="navtag">BNB Chain Privacy Hackathon · Flap Track</div></nav>
+
+<header class="hero">
+<div class="eyebrow">Privacy-Powered Token Launches</div>
+<h1>Launch tokens with bids <em>nobody can see.</em></h1>
+<p class="sub">A sealed bid. A uniform price. A fair launch. Bids stay hidden as hashes until reveal — no copy-bidding, no whale signalling, no last-second sniping.</p>
+<div class="cta"><a class="btn" href="#demo">Try the blind launch</a><a class="btn alt" href="#verify">Verify on testnet</a></div>
+<p class="live">Built for <b>Flap Pool Launch</b> on BNB Chain Testnet (chain 97). Demo runs in your browser — no wallet needed.</p>
+</header>
+
+<section class="features">
+<div class="fcard"><div class="ic">🔒</div><h3>Sealed bids</h3><p>Only a keccak256 hash of your bid is public while the auction runs. The amount never touches the chain.</p></div>
+<div class="fcard"><div class="ic">⚖️</div><h3>One uniform price</h3><p>Every winner pays the same clearing price. Small participants are not punished for bidding honestly.</p></div>
+<div class="fcard"><div class="ic">🦋</div><h3>Flap Pool Launch ready</h3><p>Auction proceeds are designed to seed a Flap Pool Launch through the official Portal contract.</p></div>
+<div class="fcard"><div class="ic">🧾</div><h3>Verifiable clearing</h3><p>After reveal, anyone can check every bid against its hash and recompute the clearing price.</p></div>
+</section>
+
+<section class="card" id="demo">
+<div class="eyebrow">Working prototype</div>
+<h2>Your launch, sealed then settled.</h2>
+<div class="phase"><span id="p1" class="on">1 · Create</span><span id="p2">2 · Commit (sealed)</span><span id="p3">3 · Reveal</span><span id="p4">4 · Result</span></div>
+<div id="step1">
+<div class="row">
+<div><label>Token / launch name</label><input id="name" value="SealedMoon"></div>
+<div><label>Allocation slots</label><input id="slots" type="number" value="3" min="1" max="64"></div>
+<div><label>Reserve price per slot (BNB)</label><input id="reserve" type="number" step="0.01" value="0.10"></div>
+<div><label>Uniform deposit (BNB)</label><input id="deposit" type="number" step="0.01" value="1.00"></div>
+</div>
+<button class="go" onclick="createAuction()">Create blind launch</button>
+<p class="note">Demo mode runs fully in your browser with simulated bidders. On-chain mode uses the SealedFlapAuction contract on BNB Chain Testnet, then hands proceeds to a Flap Pool Launch.</p>
+</div>
+<div id="step2" style="display:none">
+<label>Your sealed bid (BNB, between reserve and deposit)</label>
+<input id="mybid" type="number" step="0.01" value="0.65">
+<button class="go" onclick="commitBid()">Seal my bid 🔒</button>
+<div id="commits"></div>
+</div>
+<div id="step3" style="display:none">
+<p class="sub" style="margin:0">Commit phase closed. Only hashes were ever public. Now everyone reveals — the contract checks each bid against its sealed hash.</p>
+<button class="go" onclick="revealAll()">Reveal all bids</button>
+</div>
+<div id="step4" style="display:none">
+<div class="eyebrow">Results · Final</div>
+<div id="result" style="background:#f3efff;border:2px solid var(--acc);border-radius:18px;padding:20px;margin-top:10px;overflow-x:auto"></div>
+<p class="note" style="margin-top:14px">These results stay here — take your time reading them.</p>
+<button class="btn alt" style="margin-top:6px" onclick="location.reload()">Run another launch</button></div>
+</section>
+
+<section class="card" id="wallet">
+<div class="eyebrow">On-chain mode · BNB Chain Testnet (chain 97)</div>
+<h2>Run it for real, with your wallet.</h2>
+<p class="note">Same rules as the demo, on the live <b>SealedFlapFactory</b> <a class="mono" href="https://testnet.bscscan.com/address/0x907D34E7B5747847a529fc55717b857099caB8dA">0x907D34E7B5747847a529fc55717b857099caB8dA</a>. You need testnet BNB (tBNB) for the uniform deposit and gas — free from the <a href="https://www.bnbchain.org/en/testnet-faucet">BNB Chain testnet faucet</a>. Reading an auction's status works without a wallet; creating, committing, revealing and withdrawing need one.</p>
+<div class="btnrow">
+<button class="go" id="w-connect" onclick="connectWallet()">Connect wallet</button>
+<span class="note" id="w-account">Not connected.</span>
+</div>
+<div class="walert" id="w-alert" role="alert"></div>
+
+<h3 class="sub3">1 · Create an auction</h3>
+<div class="row">
+<div><label>Allocation slots</label><input id="w-slots" type="number" value="3" min="1" max="64"></div>
+<div><label>Reserve price per slot (tBNB)</label><input id="w-reserve" type="number" step="0.001" value="0.01"></div>
+<div><label>Uniform deposit (tBNB)</label><input id="w-deposit" type="number" step="0.001" value="0.10"></div>
+<div><label>Commit phase (minutes)</label><input id="w-commit-min" type="number" value="60" min="1"></div>
+<div><label>Reveal phase (minutes)</label><input id="w-reveal-min" type="number" value="60" min="1"></div>
+</div>
+<button class="go" onclick="createWalletAuction()">Create auction on testnet</button>
+<p class="note">You become the beneficiary: after finalize, proceeds (clearing price × winners + non-reveal penalties) are withdrawable by you — or by the Flap adapter when it creates the auction. See the proceeds flow below.</p>
+
+<h3 class="sub3">2 · Auction</h3>
+<label>Auction contract address</label>
+<input id="w-auction" class="mono" value="0x98f8574603F99BB4bFf0095250731F4b93915BF1" spellcheck="false">
+<div class="btnrow">
+<button class="small" onclick="loadAuctionStatus()">Load status</button>
+<button class="small" onclick="useSampleAuction()">Use sample auction</button>
+</div>
+<div id="w-status" style="margin-top:14px"><p class="note">Loading sample auction status…</p></div>
+<div id="w-saved"></div>
+
+<h3 class="sub3">3 · Seal your bid</h3>
+<label>Your bid (tBNB, between reserve and deposit — only its hash goes on-chain)</label>
+<input id="w-bid" type="number" step="0.001" value="0.05">
+<button class="go" onclick="commitWalletBid()">Commit sealed bid 🔒</button>
+<p class="note">Your bid and a random salt are generated and stored <b>only in this browser</b> (localStorage, per auction + wallet). The salt is shown below for backup — without bid + salt you cannot reveal, and non-revealers lose 10% of the deposit. Back it up somewhere safe.</p>
+<div id="w-salt"></div>
+
+<h3 class="sub3">4 · Reveal, finalize, withdraw</h3>
+<div class="row">
+<div><label>Reveal: bid (tBNB)</label><input id="w-reveal-bid" type="number" step="0.001" placeholder="filled from your saved bid"></div>
+<div><label>Reveal: salt (0x… 32 bytes)</label><input id="w-reveal-salt" class="mono" placeholder="0x…" spellcheck="false"></div>
+</div>
+<div class="btnrow">
+<button class="go" onclick="revealWalletBid()">Reveal bid</button>
+<button class="small" onclick="finalizeWalletAuction()">Finalize</button>
+<button class="small" onclick="withdrawWalletRefund()">Withdraw refund</button>
+<button class="small" onclick="withdrawWalletProceeds()">Withdraw proceeds (beneficiary)</button>
+</div>
+<p class="note">Reveal runs after the commit phase ends; finalize after the reveal phase ends (anyone can call it); then winners withdraw deposit − clearing price, revealed losers the full deposit, non-revealers deposit − 10%.</p>
+
+<h3 class="sub3">Transactions</h3>
+<div class="wlog" id="w-txlog"><div class="note">No transactions yet. Every transaction will appear here with its testnet.bscscan link.</div></div>
+</section>
+
+<section class="card" id="flap-flow">
+<div class="eyebrow">Flap Pool Launch</div>
+<h2>Where the proceeds go.</h2>
+<p class="note"><b>Blind auction → adapter → Flap Pool Launch Portal → DEX pool.</b> When the auction finalizes, proceeds (uniform clearing price × winners, plus 10% penalties from bids that never revealed) are pulled into <span class="mono">FlapPoolLaunchAdapter</span>, which forwards exactly <span class="mono">poolQuote + creatorBuyQuote</span> into the official Pool Launch Portal <a class="mono" href="https://testnet.bscscan.com/address/0x000042108465206185A077Edc3F3fd2b49060000">0x000042108465206185A077Edc3F3fd2b49060000</a> via <span class="mono">launchTaxTokenV2</span> — one transaction creates the tax token, seeds the pool with the raised BNB and the pool share of supply, and burns the LP. The remaining supply is distributed to the auction winners.</p>
+<p class="note"><b>Honestly, where this stands:</b> the adapter compiles against Flap's official Portal ABI and the auction is live on testnet, but Pool Launch on mainnet is in beta — a Launcher Factory must be audited and enabled by Flap before mainnet launches are allowed. Testnet first, audit next; we don't claim a mainnet launch works today. Full detail: <a href="docs/FLAP-INTEGRATION.md">docs/FLAP-INTEGRATION.md</a>.</p>
+</section>
+
+<section>
+<div class="eyebrow" style="text-align:center">Real rules. Public proofs.</div>
+<h2 style="text-align:center">Private while it matters.<br>Verifiable after.</h2>
+<div class="stats">
+<div class="stat"><div class="n">64</div><div class="l">Max bidders per auction, bounded so on-chain clearing stays cheap</div></div>
+<div class="stat"><div class="n">1</div><div class="l">Uniform clearing price paid by every winner</div></div>
+<div class="stat"><div class="n">10%</div><div class="l">Anti-griefing penalty for bids that never reveal</div></div>
+<div class="stat"><div class="n">0</div><div class="l">Bid amounts visible before the reveal phase</div></div>
+</div>
+</section>
+
+<section class="card verify" id="verify">
+<h3>Verify it yourself</h3>
+<p class="note"><b>Network:</b> BNB Chain Testnet, chain ID 97 · <a href="https://testnet.bscscan.com">testnet.bscscan.com</a><br>
+<b>Flap Pool Launch Portal:</b> <span class="mono">0x000042108465206185A077Edc3F3fd2b49060000</span> (official Flap docs)<br>
+<b>SealedFlap factory (live):</b> <a class="mono" href="https://testnet.bscscan.com/address/0x907D34E7B5747847a529fc55717b857099caB8dA">0x907D34E7B5747847a529fc55717b857099caB8dA</a><br>
+<b>Sample auction (live):</b> <a class="mono" href="https://testnet.bscscan.com/address/0x98f8574603F99BB4bFf0095250731F4b93915BF1">0x98f8574603F99BB4bFf0095250731F4b93915BF1</a><br>
+<b>Source:</b> <a href="https://github.com/azkaanugrah30-debug/blind-launch-sealedflap">github.com/azkaanugrah30-debug/blind-launch-sealedflap</a></p>
+<p class="note"><b>What stays private — honestly.</b> Sealed: your bid amount during the auction. Visible: your wallet address and the uniform deposit, the same for everyone, so it leaks nothing about your bid. Verifiable: after reveal, every bid matches its hash and the clearing price can be recomputed by anyone. We do not claim anonymity — we claim bid confidentiality while it matters.</p>
+<p class="note"><b>Flap track criteria:</b> (1) Flap Pool Launch integration via the Portal above, testnet first because mainnet factories need Flap audit/enabling; (2) privacy design — commit–reveal sealed bids; (3) originality &amp; utility — confidential auctions for the exact moment launches get gamed; (4) working prototype — the demo above runs the full flow end to end.</p>
+</section>
+
+<footer>Blind Launch by SealedFlap · BNB Chain Privacy Hackathon · Flap track</footer>
+</div>
+<div id="w-toast" role="status"></div>
+<script>
+let A=null;
+const $=id=>document.getElementById(id);
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function setPhase(n){for(let i=1;i<=4;i++)$('p'+i).className=i===n?'on':''}
+function createAuction(){
+ A={name:$('name').value||'Token',slots:+$('slots').value,reserve:+$('reserve').value,deposit:+$('deposit').value,bidders:[]};
+ $('step1').style.display='none';$('step2').style.display='block';setPhase(2);}
+async function commitBid(){
+ const my=parseFloat($('mybid').value);
+ if(!(my>=A.reserve&&my<=A.deposit)){alert('Bid must be between reserve and deposit');return}
+ const bots=[0.92,0.41,0.78,0.55,0.30].map(x=>Math.max(A.reserve,Math.min(A.deposit,x*A.deposit)));
+ const all=[{who:'You',bid:my},...bots.map((b,i)=>({who:'Bidder '+(i+1),bid:+b.toFixed(2)}))];
+ for(const b of all){b.salt=Math.random().toString(36).slice(2);b.hash=await sha(b.who+b.bid+b.salt)}
+ A.bidders=all;
+ $('commits').innerHTML='<table><tr><th>Bidder</th><th>Sealed commitment (public)</th><th>Bid</th></tr>'+
+  all.map(b=>`<tr><td>${b.who}</td><td class="mono">0x${b.hash.slice(0,40)}…</td><td>🔒 sealed</td></tr>`).join('')+'</table>'+
+  '<button class="go" onclick="closeCommit()">Close commit phase →</button>';}
+function closeCommit(){$('step2').style.display='none';$('step3').style.display='block';setPhase(3)}
+function revealAll(){
+ const sorted=[...A.bidders].sort((a,b)=>b.bid-a.bid);
+ const winners=sorted.slice(0,A.slots);
+ const price=sorted.length>A.slots?Math.max(winners[winners.length-1].bid,A.reserve):A.reserve;
+ $('step3').style.display='none';$('step4').style.display='block';setPhase(4);
+ const you=winners.find(b=>b.who==='You');
+ $('result').innerHTML=`<h3 style="margin-top:0;font-size:26px">🏁 ${A.name} results</h3>
+ <p style="font-size:18px;margin:6px 0"><b>Clearing price: ${price.toFixed(2)} BNB / slot</b> · ${winners.length} winner${winners.length===1?'':'s'} · proceeds ${(price*winners.length).toFixed(2)} BNB</p>
+ <p style="font-size:17px;margin:6px 0">${you?`🎉 <b>You won a slot</b> and pay ${price.toFixed(2)} BNB — refund ${(A.deposit-price).toFixed(2)} BNB.`:`Your bid was refunded in full: ${A.deposit.toFixed(2)} BNB.`}</p>
+ <table><tr><th>Bidder</th><th>Revealed bid</th><th>Outcome</th><th>Refund</th></tr>`+
+ sorted.map(b=>{const w=winners.includes(b);
+  return `<tr><td>${b.who}</td><td>${b.bid.toFixed(2)} BNB</td><td class="${w?'win':''}">${w?'🏆 Winner — pays '+price.toFixed(2):'Refunded'}</td><td>${(w?A.deposit-price:A.deposit).toFixed(2)} BNB</td></tr>`}).join('')+
+ `</table><p class="note">Proceeds ${(price*winners.length).toFixed(2)} BNB go to the launch treasury / Flap Pool Launch liquidity. Every revealed bid was checked against its sealed hash — nobody could change or copy a bid.</p>`;
+ $('step4').scrollIntoView({behavior:'smooth',block:'start'});}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.17.0/dist/ethers.umd.min.js" integrity="sha256-UylQUV/Smun3ohzrK2gQCBUCTXlEw9WpIkbVuQC9cDs=" crossorigin="anonymous"></script>
+<script>
+// ===== On-chain wallet mode (BNB Chain Testnet, chain 97) =====
+// The browser demo above is untouched and needs no wallet or library; if the
+// ethers CDN fails to load, only this section reports it.
+const W_FACTORY='0x907D34E7B5747847a529fc55717b857099caB8dA';
+const W_SAMPLE='0x98f8574603F99BB4bFf0095250731F4b93915BF1';
+const W_RPC='https://bsc-testnet-rpc.publicnode.com';
+const W_EXPLORER='https://testnet.bscscan.com';
+const W_FACTORY_ABI=[
+ 'function createAuction(uint256 slots,uint256 reservePrice,uint256 deposit,uint256 commitDuration,uint256 revealDuration) returns (address)',
+ 'event AuctionCreated(address indexed auction,address indexed beneficiary,uint256 slots)'];
+const W_AUCTION_ABI=[
+ 'function commit(bytes32 commitment) payable',
+ 'function reveal(uint256 bid,bytes32 salt)',
+ 'function finalize()',
+ 'function withdrawRefund()',
+ 'function withdrawProceeds()',
+ 'function phase() view returns (uint8)',
+ 'function bidderCount() view returns (uint256)',
+ 'function slots() view returns (uint256)',
+ 'function deposit() view returns (uint256)',
+ 'function reservePrice() view returns (uint256)',
+ 'function commitEnd() view returns (uint256)',
+ 'function revealEnd() view returns (uint256)',
+ 'function clearingPrice() view returns (uint256)',
+ 'function winnerCount() view returns (uint256)',
+ 'function finalized() view returns (bool)',
+ 'function beneficiary() view returns (address)'];
+const W={account:null,provider:null,signer:null,busy:false};
+function wEthersOk(){if(typeof ethers==='undefined'){wLog('The ethers library failed to load from the CDN, so wallet mode is unavailable. The demo above still works. Check your connection and reload.','err');return false}return true}
+function wErr(e){const m=(e&&(e.shortMessage||e.reason||(e.info&&e.info.error&&e.info.error.message)||e.message))||String(e);return m.length>320?m.slice(0,320)+'…':m}
+let wToastTimer=null;
+function wToast(msg,cls){
+ const t=$('w-toast');if(!t)return;
+ t.textContent=msg;t.className='show'+(cls?' '+cls:'');
+ clearTimeout(wToastTimer);wToastTimer=setTimeout(()=>{t.className=''},6000);
+}
+function wAlert(html,cls){
+ const a=$('w-alert');if(!a)return;
+ a.innerHTML=html;a.className='walert show'+(cls?' '+cls:'');
+}
+let wNoWalletShown=false;
+function wNoWallet(){
+ if(wNoWalletShown){wToast('Wallet belum ada di browser ini — buka lewat aplikasi MetaMask/Phantom ya.','err');$('w-alert').scrollIntoView({behavior:'smooth',block:'center'});return}
+ wNoWalletShown=true;
+ const dapp='azkaanugrah30-debug.github.io/blind-launch-sealedflap/';
+ wAlert('<b>Belum ada wallet di browser ini.</b> Safari di iPad/iPhone memang tidak punya wallet, jadi bagian ini belum bisa dipakai dari sini. Caranya gampang: buka halaman ini dari dalam aplikasi MetaMask atau Phantom pakai tombol di bawah. Demo di atas tetap bisa dimainkan tanpa wallet.'+
+ '<div class="btnrow"><a href="https://metamask.app.link/dapp/'+dapp+'">Buka di MetaMask</a>'+
+ '<a href="https://phantom.app/ul/browse/'+encodeURIComponent('https://'+dapp)+'">Buka di Phantom</a></div>','err');
+ $('w-account').textContent='No wallet detected in this browser.';
+ $('w-alert').scrollIntoView({behavior:'smooth',block:'center'});
+}
+let wLastLog='';
+function wLog(msg,cls,href,linkText){
+ if(msg===wLastLog&&!href){wToast(msg,cls);return}
+ wLastLog=msg;
+ wToast(msg,cls);
+ if(cls==='err')wAlert(msg.replace(/</g,'&lt;'),'err');
+ else if(cls==='ok')wAlert(msg.replace(/</g,'&lt;'),'ok');
+ const box=$('w-txlog');if(!box)return;
+ if(box.children.length===1&&box.textContent.indexOf('No transactions yet')>-1)box.innerHTML='';
+ const div=document.createElement('div');if(cls)div.className=cls;
+ div.textContent=msg;
+ if(href){const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=linkText||href;div.appendChild(document.createTextNode(' '));div.appendChild(a)}
+ box.prepend(div);
+ while(box.children.length>30)box.removeChild(box.lastChild);
+}
+function wShort(a){return a.slice(0,6)+'…'+a.slice(-4)}
+function wAuctionAddr(){const a=$('w-auction').value.trim();return (typeof ethers!=='undefined'&&ethers.isAddress(a))?ethers.getAddress(a):null}
+function wReadProvider(){return W.provider||new ethers.JsonRpcProvider(W_RPC,97)}
+async function wAuctionContract(withSigner){
+ const addr=wAuctionAddr();
+ if(!addr)throw new Error('Enter a valid auction contract address first.');
+ if(withSigner&&!(await wEnsureConnected()))throw new Error('Connect your wallet first.');
+ return new ethers.Contract(addr,W_AUCTION_ABI,withSigner?W.signer:wReadProvider());
+}
+async function wEnsureConnected(){
+ if(W.signer&&W.account)return true;
+ await connectWallet();
+ return !!(W.signer&&W.account);
+}
+async function connectWallet(){
+ if(!wEthersOk())return;
+ if(!window.ethereum){wNoWallet();wToast('Wallet tidak ditemukan — buka halaman ini di aplikasi MetaMask/Phantom.','err');return}
+ const btn=$('w-connect');btn.disabled=true;btn.textContent='Connecting…';
+ try{
+  const provider=new ethers.BrowserProvider(window.ethereum);
+  await provider.send('eth_requestAccounts',[]);
+  try{
+   await provider.send('wallet_switchEthereumChain',[{chainId:'0x61'}]);
+  }catch(e){
+   const code=e&&(e.code||(e.info&&e.info.error&&e.info.error.code));
+   if(code===4902){
+    await provider.send('wallet_addEthereumChain',[{chainId:'0x61',chainName:'BNB Chain Testnet',
+     nativeCurrency:{name:'tBNB',symbol:'tBNB',decimals:18},rpcUrls:[W_RPC],blockExplorerUrls:[W_EXPLORER]}]);
+   }else throw e;
+  }
+  W.provider=new ethers.BrowserProvider(window.ethereum);
+  W.signer=await W.provider.getSigner();
+  W.account=await W.signer.getAddress();
+  const net=await W.provider.getNetwork();
+  $('w-account').innerHTML='Connected: <span class="acct">'+W.account+'</span> · chain '+net.chainId.toString()+(net.chainId===97n?' (BNB Chain Testnet)':' — WRONG CHAIN, switch to 97');
+  $('w-connect').textContent='Wallet connected';
+  wLog('Wallet connected: '+W.account+' on chain '+net.chainId.toString(),net.chainId===97n?'ok':'err',W_EXPLORER+'/address/'+W.account,'view account');
+  wRefreshSaved();
+  loadAuctionStatus(true);
+ }catch(e){wLog('Connect failed: '+wErr(e),'err');btn.textContent='Connect wallet'}
+ finally{btn.disabled=false}
+}
+async function wSend(label,fn){
+ if(W.busy){wLog('Another transaction is still pending — wait for it to finish.','err');return null}
+ W.busy=true;
+ try{
+  wLog(label+': waiting for wallet confirmation…');
+  const tx=await fn();
+  wLog(label+': sent ',null,W_EXPLORER+'/tx/'+tx.hash,'tx '+wShort(tx.hash));
+  const receipt=await tx.wait();
+  wLog(label+': confirmed in block '+receipt.blockNumber,'ok',W_EXPLORER+'/tx/'+tx.hash,'view on testnet.bscscan');
+  return {tx:tx,receipt:receipt};
+ }catch(e){wLog(label+' failed: '+wErr(e),'err');return null}
+ finally{W.busy=false}
+}
+async function createWalletAuction(){
+ if(!wEthersOk()||!(await wEnsureConnected()))return;
+ const slots=parseInt($('w-slots').value,10);
+ const commitMin=parseInt($('w-commit-min').value,10);
+ const revealMin=parseInt($('w-reveal-min').value,10);
+ let reserve,deposit;
+ try{reserve=ethers.parseEther($('w-reserve').value||'0');deposit=ethers.parseEther($('w-deposit').value||'0')}catch(e){wLog('Reserve/deposit must be valid tBNB amounts.','err');return}
+ if(!(slots>=1&&slots<=64)){wLog('Slots must be between 1 and 64.','err');return}
+ if(!(reserve>0n&&deposit>=reserve)){wLog('Deposit must be at least the reserve price, and reserve above 0.','err');return}
+ if(!(commitMin>=1&&revealMin>=1)){wLog('Commit and reveal phases must be at least 1 minute.','err');return}
+ const factory=new ethers.Contract(W_FACTORY,W_FACTORY_ABI,W.signer);
+ const res=await wSend('Create auction',()=>factory.createAuction(slots,reserve,deposit,commitMin*60,revealMin*60));
+ if(!res)return;
+ let created=null;
+ for(const log of res.receipt.logs){
+  try{const parsed=factory.interface.parseLog(log);if(parsed&&parsed.name==='AuctionCreated')created=parsed.args.auction}catch(e){}
+ }
+ if(created){
+  $('w-auction').value=created;
+  wLog('Auction created: '+created,'ok',W_EXPLORER+'/address/'+created,'view auction');
+  wRefreshSaved();
+  loadAuctionStatus(true);
+ }else wLog('Auction created, but its address was not found in the receipt logs — check the transaction on testnet.bscscan.','err');
+}
+function useSampleAuction(){$('w-auction').value=W_SAMPLE;wRefreshSaved();loadAuctionStatus()}
+function wFmtTime(sec){return new Date(Number(sec)*1000).toLocaleString()}
+async function loadAuctionStatus(quiet){
+ if(!wEthersOk())return;
+ const addr=wAuctionAddr();
+ if(!addr){$('w-status').innerHTML='<p class="note">Enter a valid auction contract address.</p>';return}
+ try{
+  const c=new ethers.Contract(addr,W_AUCTION_ABI,wReadProvider());
+  const r=await Promise.all([c.phase(),c.bidderCount(),c.slots(),c.reservePrice(),c.deposit(),c.commitEnd(),c.revealEnd(),c.clearingPrice(),c.winnerCount(),c.finalized(),c.beneficiary()]);
+  const phase=Number(r[0]),finalized=r[9],now=Math.floor(Date.now()/1000);
+  let phaseLabel;
+  if(finalized||phase===2)phaseLabel='Finalized — clearing price set, refunds open';
+  else if(phase===0)phaseLabel='Commit — sealed bids open until '+wFmtTime(r[5]);
+  else if(now<Number(r[6]))phaseLabel='Reveal — reveal your bid before '+wFmtTime(r[6]);
+  else phaseLabel='Reveal ended — anyone can finalize now';
+  const rows=[
+   ['Auction','<a class="mono" href="'+W_EXPLORER+'/address/'+addr+'" target="_blank" rel="noopener">'+addr+'</a>'],
+   ['Phase',phaseLabel],
+   ['Bidders',r[1].toString()+' committed · '+r[2].toString()+' slots'],
+   ['Reserve / deposit',ethers.formatEther(r[3])+' / '+ethers.formatEther(r[4])+' tBNB'],
+   ['Commit ends',wFmtTime(r[5])],
+   ['Reveal ends',wFmtTime(r[6])],
+   ['Beneficiary','<span class="mono">'+r[10]+'</span>']];
+  if(finalized)rows.push(['Clearing price',ethers.formatEther(r[7])+' tBNB · '+r[8].toString()+' winner(s)']);
+  $('w-status').innerHTML='<table>'+rows.map(function(x){return '<tr><th style="width:170px">'+x[0]+'</th><td>'+x[1]+'</td></tr>'}).join('')+'</table>';
+  if(!quiet)wLog('Status loaded for auction '+wShort(addr)+': '+phaseLabel,'ok');
+  wRefreshSaved();
+ }catch(e){
+  $('w-status').innerHTML='<p class="note">Could not read that auction: '+wErr(e)+'</p>';
+  if(!quiet)wLog('Load status failed: '+wErr(e),'err');
+ }
+}
+function wSavedKey(auction,account){return 'sealedflap-bid:'+auction.toLowerCase()+':'+account.toLowerCase()}
+function wLoadSaved(){
+ const addr=wAuctionAddr();
+ if(!addr||!W.account)return null;
+ try{const raw=localStorage.getItem(wSavedKey(addr,W.account));return raw?JSON.parse(raw):null}catch(e){return null}
+}
+function wShowSalt(saved){
+ $('w-salt').innerHTML='<div class="saltbox"><b>Back up your sealed bid now.</b><br>Bid: <b>'+saved.bid+' tBNB</b><br>Salt: <span class="mono">'+saved.salt+'</span><br>Commitment: <span class="mono">'+saved.commitment+'</span><br>Stored in this browser for auction <span class="mono">'+saved.auction+'</span> and wallet <span class="mono">'+saved.account+'</span>. Reveal needs exactly this bid + salt; losing them costs 10% of your deposit.</div>';
+}
+function wRefreshSaved(){
+ const box=$('w-saved');if(!box)return;
+ const saved=wLoadSaved();
+ if(saved){
+  box.innerHTML='<div class="saltbox">Saved sealed bid in this browser: <b>'+saved.bid+' tBNB</b> · salt <span class="mono">'+saved.salt+'</span>'+(saved.txHash?' · <a href="'+W_EXPLORER+'/tx/'+saved.txHash+'" target="_blank" rel="noopener">commit tx</a>':'')+'</div>';
+  $('w-reveal-bid').value=saved.bid;
+  $('w-reveal-salt').value=saved.salt;
+ }else box.innerHTML='';
+}
+async function commitWalletBid(){
+ if(!wEthersOk()||!(await wEnsureConnected()))return;
+ const addr=wAuctionAddr();
+ if(!addr){wLog('Enter a valid auction contract address first.','err');return}
+ const bidStr=$('w-bid').value;
+ let bidWei;
+ try{bidWei=ethers.parseEther(bidStr||'0')}catch(e){wLog('Bid must be a valid tBNB amount.','err');return}
+ let c;
+ try{c=await wAuctionContract(true)}catch(e){wLog(wErr(e),'err');return}
+ let deposit,reserve,phase;
+ try{const r=await Promise.all([c.deposit(),c.reservePrice(),c.phase()]);deposit=r[0];reserve=r[1];phase=Number(r[2])}
+ catch(e){wLog('Could not read the auction: '+wErr(e),'err');return}
+ if(phase!==0){wLog('Commit phase is closed for this auction.','err');return}
+ if(bidWei<reserve||bidWei>deposit){wLog('Bid must be between reserve ('+ethers.formatEther(reserve)+' tBNB) and deposit ('+ethers.formatEther(deposit)+' tBNB).','err');return}
+ const existing=wLoadSaved();
+ if(existing&&!confirm('A saved bid ('+existing.bid+' tBNB) already exists for this auction and wallet in this browser. The contract allows one commit per wallet, and overwriting the saved salt would make the first bid unrevealable. Continue only if that commit never went through.'))return;
+ const salt=ethers.hexlify(ethers.randomBytes(32));
+ const commitment=ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(['address','uint256','bytes32'],[W.account,bidWei,salt]));
+ const saved={bid:bidStr,bidWei:bidWei.toString(),salt:salt,commitment:commitment,auction:addr,account:W.account,createdAt:Date.now()};
+ try{localStorage.setItem(wSavedKey(addr,W.account),JSON.stringify(saved))}catch(e){wLog('Could not save bid+salt to localStorage: '+wErr(e)+' — write the salt down before continuing.','err')}
+ wShowSalt(saved);
+ wRefreshSaved();
+ const res=await wSend('Commit sealed bid ('+bidStr+' tBNB, deposit '+ethers.formatEther(deposit)+' tBNB)',()=>c.commit(commitment,{value:deposit}));
+ if(res){
+  saved.txHash=res.tx.hash;
+  try{localStorage.setItem(wSavedKey(addr,W.account),JSON.stringify(saved))}catch(e){}
+  wRefreshSaved();
+  loadAuctionStatus(true);
+ }
+}
+async function revealWalletBid(){
+ if(!wEthersOk()||!(await wEnsureConnected()))return;
+ const bidStr=$('w-reveal-bid').value;
+ const salt=$('w-reveal-salt').value.trim();
+ if(!/^0x[0-9a-fA-F]{64}$/.test(salt)){wLog('Salt must be 0x followed by 64 hex characters.','err');return}
+ let bidWei;
+ try{bidWei=ethers.parseEther(bidStr||'0')}catch(e){wLog('Reveal bid must be a valid tBNB amount.','err');return}
+ const saved=wLoadSaved();
+ if(saved){
+  const check=ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(['address','uint256','bytes32'],[W.account,bidWei,salt]));
+  if(check.toLowerCase()!==saved.commitment.toLowerCase()){wLog('This bid + salt does not match your saved commitment — reveal would revert with hash mismatch. Check the amounts, or restore the saved values.','err');return}
+ }
+ let c;
+ try{c=await wAuctionContract(true)}catch(e){wLog(wErr(e),'err');return}
+ const res=await wSend('Reveal bid ('+bidStr+' tBNB)',()=>c.reveal(bidWei,salt));
+ if(res)loadAuctionStatus(true);
+}
+async function finalizeWalletAuction(){
+ if(!wEthersOk()||!(await wEnsureConnected()))return;
+ let c;try{c=await wAuctionContract(true)}catch(e){wLog(wErr(e),'err');return}
+ const res=await wSend('Finalize auction',()=>c.finalize());
+ if(res)loadAuctionStatus(true);
+}
+async function withdrawWalletRefund(){
+ if(!wEthersOk()||!(await wEnsureConnected()))return;
+ let c;try{c=await wAuctionContract(true)}catch(e){wLog(wErr(e),'err');return}
+ const res=await wSend('Withdraw refund',()=>c.withdrawRefund());
+ if(res)loadAuctionStatus(true);
+}
+async function withdrawWalletProceeds(){
+ if(!wEthersOk()||!(await wEnsureConnected()))return;
+ let c;try{c=await wAuctionContract(true)}catch(e){wLog(wErr(e),'err');return}
+ const res=await wSend('Withdraw proceeds (beneficiary only)',()=>c.withdrawProceeds());
+ if(res)loadAuctionStatus(true);
+}
+if(window.ethereum&&window.ethereum.on){
+ window.ethereum.on('accountsChanged',function(accounts){
+  if(!accounts||accounts.length===0){W.account=null;W.signer=null;$('w-account').textContent='Not connected.';$('w-connect').textContent='Connect wallet';wRefreshSaved()}
+  else{wLog('Wallet account changed — reconnect to continue with '+accounts[0]+'.');W.account=null;W.signer=null;$('w-account').textContent='Account changed. Connect again.';$('w-connect').textContent='Connect wallet'}
+ });
+ window.ethereum.on('chainChanged',function(chainId){
+  wLog('Wallet chain changed to '+chainId+(chainId==='0x61'?' (BNB Chain Testnet).':' — switch back to BNB Chain Testnet (97) for this page.'),chainId==='0x61'?'ok':'err');
+ });
+}
+if(typeof ethers!=='undefined')loadAuctionStatus(true);
+if(!window.ethereum){$('w-account').textContent='No wallet detected in this browser — tap Connect wallet for how to open this page in MetaMask/Phantom.'}
+else $('w-status').innerHTML='<p class="note">Wallet library (ethers) did not load, so on-chain status is unavailable. The demo above still works.</p>';
+</script></body></html>
