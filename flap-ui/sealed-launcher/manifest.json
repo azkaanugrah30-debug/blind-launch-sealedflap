@@ -1,0 +1,72 @@
+{
+  "artifactId": "sealed-launcher",
+  "chainId": 97,
+  "configContract": "launcher-config-preview/v1",
+  "entry": "Component.tsx",
+  "factoryAddress": "0xe21197f5eAEFb4528d37CBa8a092687A65421Def",
+  "kind": "launcher-ui",
+  "name": "Blind Launch by SealedFlap",
+  "reads": {
+    "bidderCount": {
+      "functionName": "bidderCount",
+      "returns": "uint256"
+    },
+    "clearingPrice": {
+      "functionName": "clearingPrice",
+      "returns": "uint256"
+    },
+    "commitEnd": {
+      "functionName": "commitEnd",
+      "returns": "uint256"
+    },
+    "creator": {
+      "functionName": "creator",
+      "returns": "address"
+    },
+    "deposit": {
+      "functionName": "deposit",
+      "returns": "uint256"
+    },
+    "finalized": {
+      "functionName": "finalized",
+      "returns": "bool"
+    },
+    "launched": {
+      "functionName": "launched",
+      "returns": "bool"
+    },
+    "launchedToken": {
+      "functionName": "launchedToken",
+      "returns": "address"
+    },
+    "reservePrice": {
+      "functionName": "reservePrice",
+      "returns": "uint256"
+    },
+    "revealEnd": {
+      "functionName": "revealEnd",
+      "returns": "uint256"
+    },
+    "slots": {
+      "functionName": "slots",
+      "returns": "uint256"
+    },
+    "winnerCount": {
+      "functionName": "winnerCount",
+      "returns": "uint256"
+    }
+  },
+  "schemaVersion": 2,
+  "surfaces": [
+    "launcher-config",
+    "launcher-ui"
+  ],
+  "transactions": {
+    "actions": {
+      "claimTokens": "nonpayable",
+      "finalize": "nonpayable",
+      "withdrawRefund": "nonpayable"
+    },
+    "create": true
+  }
+}
